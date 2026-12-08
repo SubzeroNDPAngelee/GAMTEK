@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ship Radar Safety Monitor | Advanced Tactical System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a08;--pn:#0a1410;--ln:#1c4a35;--ac:#00ff88;--tx:#c8f5d8;--mu:#5a8f74;--wn:#ffb02e;--dg:#ff4a4a;--al:#3a1418;--glow:0 0 15px rgba(0,255,136,.3);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg:#e0eae5;--pn:#ffffff;--ln:#a3c9b5;--ac:#0b7a3e;--tx:#0f2a1b;--mu:#4a6b58;--wn:#a85a00;--dg:#c62828;--al:#fbdcdc;--glow:0 0 15px rgba(11,122,62,.2);color-scheme:light}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 .85rem/1.5 'Share Tech Mono',monospace;overflow-x:hidden;transition:background .4s,color .4s;padding-bottom:40px}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:40px 40px;opacity:.05;pointer-events:none;z-index:-1;transition:opacity .4s}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.8rem 1.5rem;border-bottom:2px solid var(--ac);background:rgba(10,20,16,.8);backdrop-filter:blur(10px);box-shadow:0 4px 20px rgba(0,0,0,.6);z-index:50;position:sticky;top:0;transition:background .4s,border-color .4s}
+:root[data-theme="light"] .bar{background:rgba(255,255,255,.85)}
+h1{font:700 1.3rem 'Rajdhani',sans-serif;margin:0 auto 0 0;color:var(--ac);letter-spacing:2px;text-transform:uppercase;text-shadow:var(--glow);display:flex;align-items:center;gap:.5rem}
+h1 svg{width:24px;height:24px;fill:currentColor}
+.tag{padding:.3rem .8rem;border:1px solid var(--wn);color:var(--wn);border-radius:4px;font-size:.7rem;text-transform:uppercase;letter-spacing:1px;background:rgba(255,176,46,.1);box-shadow:0 0 10px rgba(255,176,46,.2)}
+button{font:500 .8rem 'Rajdhani',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ac);background:rgba(0,255,136,.05);border:1px solid var(--ac);padding:.4rem .8rem;border-radius:4px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+button::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,255,136,.2),transparent);transition:left .3s}
+button:hover::before{left:100%}
+button:hover{background:var(--ac);color:var(--bg);box-shadow:var(--glow)}
+button[aria-pressed="true"]{background:var(--ac);color:var(--bg);box-shadow:var(--glow)}
+#sndb[aria-pressed="false"]{color:var(--mu);border-color:var(--mu);background:transparent}
+:focus-visible{outline:2px solid var(--wn);outline-offset:2px}
+
+/* LAYOUT GRID */
+.g{
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr) 320px;
+    gap: 1.5rem;
+    padding: 1.5rem 1.5rem 4rem 1.5rem;
+    max-width: 1920px;
+    margin: 0 auto;
+    align-items: start;
+    position: relative;
+}
+
+/* PANELS */
+.pn{background:rgba(10,20,16,.7);backdrop-filter:blur(8px);border:1px solid var(--ln);border-radius:8px;padding:1rem;margin-bottom:1rem;box-shadow:0 8px 32px rgba(0,0,0,.4);transition:all .3s;position:relative}
+:root[data-theme="light"] .pn{background:rgba(255,255,255,.85)}
+.pn::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:0;transition:opacity .3s}
+.pn:hover::before{opacity:1}
+.pn:hover{border-color:var(--ac);transform:translateY(-2px)}
+h2{font:600 .9rem 'Rajdhani',sans-serif;color:var(--ac);margin:0 0 .8rem;text-transform:uppercase;letter-spacing:2px;border-bottom:1px solid var(--ln);padding-bottom:.5rem;display:flex;justify-content:space-between;align-items:center}
+h2::after{content:'◢';font-size:.6rem;color:var(--mu)}
+label{display:block;margin:.6rem 0;color:var(--mu);font-size:.75rem;text-transform:uppercase;letter-spacing:1px}
+label b{float:right;color:var(--ac);font-weight:600;font-family:'Share Tech Mono',monospace}
+input[type=range]{width:100%;accent-color:var(--ac);margin:.3rem 0 0;height:4px;-webkit-appearance:none;background:var(--ln);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--ac);cursor:pointer;box-shadow:0 0 10px var(--ac)}
+input[type=checkbox]{accent-color:var(--ac);transform:scale(1.2);margin-right:.5rem}
+input[type=text]{width:100%;font:400 .8rem 'Share Tech Mono',monospace;color:var(--ac);background:rgba(0,0,0,.4);border:1px solid var(--ln);padding:.4rem .6rem;border-radius:4px;margin-top:.3rem;transition:border-color .2s,box-shadow .2s}
+:root[data-theme="light"] input[type=text]{background:rgba(255,255,255,.7)}
+input[type=text]:focus{outline:none;border-color:var(--ac);box-shadow:0 0 10px rgba(0,255,136,.2)}
+.seg{display:flex;margin:.5rem 0;background:rgba(0,0,0,.3);border-radius:4px;overflow:hidden;border:1px solid var(--ln)}
+.seg button{flex:1;border-radius:0;padding:.4rem 0;border:none;border-right:1px solid var(--ln);font-size:.75rem}
+.seg button:last-child{border-right:none}
+
+/* CENTER COLUMN (Status, Alarm, Radar) */
+#C{display:flex;flex-direction:column;width:100%;min-width:0;position:relative;align-items:center}
+
+/* STATUS INDICATORS */
+.stt{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:1px;
+    background:var(--ln);
+    border:1px solid var(--ln);
+    margin-bottom:1rem;
+    border-radius:6px;
+    overflow:hidden;
+    width:100%;
+    box-shadow:0 0 20px rgba(0,0,0,.3)
+}
+.stt div{background:rgba(10,20,16,.9);padding:.4rem .6rem;transition:background .3s}
+:root[data-theme="light"] .stt div{background:rgba(255,255,255,.9)}
+.stt small{display:block;color:var(--mu);font-size:.6rem;text-transform:uppercase;letter-spacing:1px}
+.stt b{font-weight:600;color:var(--ac);font-size:.9rem;text-shadow:0 0 5px rgba(0,255,136,.3)}
+#al{padding:.8rem 1rem;margin-bottom:1rem;border-left:4px solid var(--ac);background:rgba(10,20,16,.9);font-weight:600;border-radius:0 6px 6px 0;transition:all .3s;font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:1px;text-transform:uppercase;box-shadow:0 0 20px rgba(0,0,0,.3);width:100%}
+#al.a{border-color:var(--dg);color:var(--dg);background:rgba(255,74,74,.15);box-shadow:0 0 20px rgba(255,74,74,.2)}
+
+/* RADAR */
+.ppi{
+    position:relative;
+    width:100%;
+    max-width:min(100%, 80vh);
+    margin:0 auto;
+    border-radius:50%;
+    overflow:hidden;
+    box-shadow:0 0 50px rgba(0,0,0,.8),inset 0 0 50px rgba(0,0,0,.8);
+    border:4px solid var(--ln);
+    background:#000;
+    flex-shrink:0
+}
+#cv{display:block;width:100%;aspect-ratio:1;cursor:grab;touch-action:none}
+#cv:active{cursor:grabbing}
+
+/* FLOATING INFO POPUP */
+#pop{
+    position: fixed;
+    right: 340px;
+    top: 120px;
+    width: 22rem;
+    background: rgba(5,15,10,.95);
+    border: 1px solid var(--ac);
+    color: var(--tx);
+    font-size: .8rem;
+    border-radius: 6px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.9), 0 0 20px rgba(0,255,136,.15);
+    backdrop-filter: blur(10px);
+    animation: popIn .2s ease-out;
+    z-index: 100;
+}
+:root[data-theme="light"] #pop{background:rgba(255,255,255,.95);box-shadow:0 10px 40px rgba(0,0,0,.4), 0 0 20px rgba(11,122,62,.15)}
+@keyframes popIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+.ph{display:flex;gap:.5rem;align-items:center;padding:.6rem .8rem;background:rgba(0,255,136,.1);border-bottom:1px solid var(--ln);border-radius:6px 6px 0 0}
+.ph.al{background:rgba(255,74,74,.2);border-bottom-color:var(--dg)}
+.ph b{flex:1;color:var(--ac);font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:1px}.ph.al b{color:var(--dg)}
+.ph button{padding:0 .5rem;color:var(--tx);border-color:var(--ln);background:transparent;font-size:1.2rem}
+.ph button:hover{background:var(--dg);color:#fff;border-color:var(--dg)}
+.pb{padding:.8rem;line-height:1.6;color:var(--mu);display:flex;flex-direction:column;gap:.4rem}
+.pop-row{display:flex;justify-content:space-between;align-items:center;text-align:right;border-bottom:1px solid rgba(255,255,255,.05);padding-bottom:.3rem}
+.pop-row:last-child{border-bottom:none;padding-bottom:0}
+.pop-row span{text-align:left;color:var(--mu);font-size:.7rem;text-transform:uppercase;letter-spacing:1px;flex:1}
+.pop-row b{color:var(--ac);font-weight:600;font-family:'Share Tech Mono',monospace;text-align:right;flex:1}
+
+/* CONTROLS BOTTOM */
+.ct{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;background:rgba(10,20,16,.7);padding:1.2rem;border-radius:8px;border:1px solid var(--ln);backdrop-filter:blur(8px);width:100%}
+:root[data-theme="light"] .ct{background:rgba(255,255,255,.85)}
+.ct .b{grid-column:1/-1;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.tw{max-height:20rem;overflow:auto;border:1px solid var(--ln);border-radius:4px;background:rgba(0,0,0,.2)}
+table{width:100%;border-collapse:collapse;font-size:.75rem}
+th,td{padding:.4rem .6rem;text-align:left;white-space:nowrap;border-bottom:1px solid var(--ln)}
+th{color:var(--mu);font-weight:500;background:rgba(0,0,0,.4);position:sticky;top:0;text-transform:uppercase;letter-spacing:1px;font-size:.65rem}
+tr[data-i]{cursor:pointer;transition:background .1s}
+tr[data-i]:hover{background:rgba(0,255,136,.1)}
+tr.s1{color:var(--wn)}tr.s2{background:rgba(255,74,74,.2);color:var(--dg)}tr.s3{background:var(--dg);color:#fff}
+tr.sel td:first-child{text-decoration:underline;font-weight:600;color:var(--ac)}
+
+/* DIALOGS & OVERLAYS */
+dialog{background:rgba(10,20,16,.95);backdrop-filter:blur(15px);color:var(--tx);border:1px solid var(--ac);max-width:40rem;font:inherit;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.9);padding:2rem}
+:root[data-theme="light"] dialog{background:rgba(255,255,255,.95)}
+dialog h2{color:var(--ac);margin:1rem 0 .5rem;font-size:1.1rem;border:none;padding:0}
+dialog p{margin:.5rem 0;line-height:1.6;color:var(--mu)}
+dialog ul{color:var(--mu);padding-left:1.5rem;line-height:1.8}
+::backdrop{background:rgba(0,0,0,.8);backdrop-filter:blur(5px)}
+small.n{color:var(--mu);font-size:.7rem;display:block;margin-top:.5rem;line-height:1.5}
+[hidden]{display:none!important}
+
+/* HEADER NAV */
+.br{margin-right:auto;color:var(--ac);font-weight:600;font-size:1.1rem;letter-spacing:1px}
+.bar nav{display:flex;gap:1.5rem;margin-right:1rem}
+.bar nav a{color:var(--mu);text-decoration:none;border-bottom:2px solid transparent;padding-bottom:2px;transition:color .2s;font-family:'Rajdhani',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-size:.9rem}
+.bar nav a:hover{color:var(--tx)}
+.bar nav a[aria-current=page]{color:var(--ac);border-color:var(--ac);text-shadow:var(--glow)}
+
+/* HOME PAGE STYLES */
+.home{max-width:1200px;margin:0 auto;padding:3rem 1.5rem 5rem;font-size:1rem;line-height:1.8}
+.home h1{font:700 clamp(2rem,6vw,4rem)/1.1 'Rajdhani',sans-serif;color:var(--tx);margin:0 0 1.5rem;letter-spacing:-1px;text-transform:uppercase}
+.home h1 span{color:var(--ac);text-shadow:var(--glow)}
+.home h2{font:600 clamp(1.2rem,3vw,1.8rem) 'Rajdhani',sans-serif;margin:4rem 0 1.5rem;border-bottom:2px solid var(--ln);padding-bottom:.5rem;color:var(--ac);letter-spacing:1px}
+.home h3{font:600 1.1rem 'Rajdhani',sans-serif;margin:0 0 .5rem;color:var(--ac);letter-spacing:1px}
+.home p{margin:.8rem 0;color:var(--mu);font-size:1rem}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:4rem;align-items:center;padding:2rem 0;min-height:60vh}
+.hr{width:100%;max-width:400px;justify-self:center;filter:drop-shadow(0 0 30px rgba(0,255,136,.3))}
+.btn{display:inline-block;margin-top:1.5rem;padding:1rem 2rem;background:var(--ac);color:var(--bg);text-decoration:none;font:600 1.1rem 'Rajdhani',sans-serif;letter-spacing:2px;text-transform:uppercase;border-radius:4px;transition:all .3s;box-shadow:0 0 20px rgba(0,255,136,.3);border:1px solid var(--ac)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,255,136,.5);background:transparent;color:var(--ac)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.5rem}
+.cards .pn{margin:0;padding:2rem;text-align:left;transition:transform .3s}
+.cards .pn:hover{transform:translateY(-5px);border-color:var(--ac)}
+.cards svg{width:40px;height:40px;fill:var(--ac);margin-bottom:1rem;filter:drop-shadow(0 0 10px rgba(0,255,136,.5))}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;margin-top:2rem}
+.spec-item{background:rgba(0,0,0,.2);border:1px solid var(--ln);padding:1rem;border-radius:6px;text-align:center}
+.spec-item h4{color:var(--mu);font-size:.7rem;text-transform:uppercase;letter-spacing:1px;margin:0 0 .5rem}
+.spec-item b{color:var(--ac);font-size:1.2rem;font-family:'Rajdhani',sans-serif}
+
+/* POV PROFILES SECTION */
+.pov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-top:2rem}
+.pov-card{background:rgba(10,20,16,.7);border:1px solid var(--ln);border-radius:8px;overflow:hidden;transition:transform .3s}
+:root[data-theme="light"] .pov-card{background:rgba(255,255,255,.85)}
+.pov-card:hover{transform:translateY(-5px);border-color:var(--ac);box-shadow:0 10px 30px rgba(0,255,136,.15)}
+.pov-view{height:160px;background:#000;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--ln);position:relative;overflow:hidden}
+.pov-view svg{width:100%;height:100%;max-width:200px}
+.pov-info{padding:1.2rem}
+.pov-info h3{margin:0 0 .5rem;font-size:1.1rem}
+.pov-info p{font-size:.85rem;color:var(--mu);margin:0;line-height:1.5}
+.pov-tag{position:absolute;top:10px;left:10px;font-size:.65rem;color:var(--ac);background:rgba(0,255,136,.1);padding:.2rem .5rem;border-radius:3px;border:1px solid var(--ac);letter-spacing:1px}
+
+.sw{transform-origin:100px 100px;animation:sp 6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes fl{50%{border-color:transparent}}
+.ppi.w2{border-color:var(--wn);box-shadow:0 0 40px rgba(255,176,46,.4),inset 0 0 40px rgba(0,0,0,.8)}
+.ppi.w3{border-color:var(--dg);box-shadow:0 0 60px rgba(255,74,74,.6),inset 0 0 40px rgba(0,0,0,.8)}
+@media(prefers-reduced-motion:no-preference){.ppi.w2{animation:fl 1s steps(2) infinite}.ppi.w3{animation:fl .4s steps(2) infinite}}
+@media(prefers-reduced-motion:reduce){.sw{animation:none}}
+#ga{position:fixed;left:50%;top:6rem;transform:translateX(-50%);width:min(40rem,94vw);z-index:50;background:rgba(122,18,24,.95);backdrop-filter:blur(10px);color:#fff;border:2px solid var(--dg);padding:2rem;border-radius:8px;box-shadow:0 0 0 100vmax rgba(0,0,0,.8), 0 10px 40px rgba(0,0,0,.8);animation:popIn .3s}
+#ga h2{color:#fff;font-size:1.2rem;margin:0 0 .8rem;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:.5rem}
+#ga p{margin:.5rem 0}
+#gs{list-style:none;padding:0;margin:1.5rem 0}
+#gs li{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding:.4rem 0;font-family:'Share Tech Mono',monospace}
+#ga button{color:#fff;border-color:#fff;background:transparent;margin-top:1rem}
+#ga button:hover{background:#fff;color:#7a1218}
+#lg{list-style:none;margin:0;padding:0;max-height:12rem;overflow:auto;font-size:.75rem}
+#lg li{border-top:1px solid var(--ln);padding:.4rem 0;color:var(--mu)}
+#lg time{color:var(--ac);margin-right:.5rem;font-weight:500}
+.cam-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#000;padding:8px;border-radius:8px;border:1px solid var(--ln);box-shadow:inset 0 0 20px rgba(0,0,0,.8)}
+.cam-grid canvas{width:100%;height:auto;border-radius:4px;border:1px solid var(--ln);background:#000}
+#gameover{position:fixed;inset:0;background:rgba(4,10,7,.95);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px);text-align:center;animation:popIn .4s}
+#gameover h1{color:var(--dg);font:700 clamp(2rem,8vw,5rem) 'Rajdhani',sans-serif;margin:0 0 1rem;text-shadow:0 0 40px rgba(255,74,74,.8);letter-spacing:4px}
+#gameover p{color:var(--tx);font-size:1.2rem;margin-bottom:2rem;max-width:600px;font-family:'Share Tech Mono',monospace}
+#gcv{width:min(90vw,800px);height:auto;aspect-ratio:2/1;background:#000;border:2px solid var(--dg);border-radius:8px;box-shadow:0 0 60px rgba(255,74,74,.4)}
+#restart{margin-top:2rem;padding:1.2rem 4rem;font:600 1.2rem 'Rajdhani',sans-serif;background:var(--dg);color:#fff;border:none;border-radius:4px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .2s;box-shadow:0 0 20px rgba(255,74,74,.4)}
+#restart:hover{background:#cc0000;transform:scale(1.05)}
+
+/* COPYRIGHT FOOTER */
+.copyright {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    padding: .6rem;
+    font-size: .7rem;
+    color: var(--mu);
+    background: rgba(5,10,8,.85);
+    backdrop-filter: blur(10px);
+    z-index: 60;
+    border-top: 1px solid var(--ln);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: background .4s, border-color .4s;
+}
+:root[data-theme="light"] .copyright {
+    background: rgba(255,255,255,.85);
+}
+
+/* ========================================= */
+/* RESPONSIVE MEDIA QUERIES                  */
+/* ========================================= */
+
+@media (max-width: 1440px) {
+    .g { grid-template-columns: 280px minmax(0, 1fr) 280px; gap: 1rem; padding: 1rem 1rem 4rem 1rem; }
+    .stt { grid-template-columns: repeat(4, 1fr); }
+    #pop { right: 300px; top: 100px; width: 18rem; }
+}
+
+@media (max-width: 1200px) {
+    .g { grid-template-columns: 1fr; gap: 1rem; }
+    #C { order: -1; }
+    #pop { position: fixed; right: 50%; transform: translateX(50%); top: 100px; width: 90%; max-width: 400px; }
+    #L, #Rr { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+    .hero { grid-template-columns: 1fr; text-align: center; gap: 2rem; }
+    .hr { max-width: 300px; margin: 0 auto; }
+}
+
+@media (max-width: 850px) {
+    .bar { padding: .5rem 1rem; }
+    h1 { font-size: 1.1rem; }
+    .bar nav { display: none; }
+    .ct { grid-template-columns: 1fr; }
+    .cam-grid { grid-template-columns: 1fr; }
+    .stt { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .g { padding: .5rem .5rem 4rem .5rem; }
+    #L, #Rr { grid-template-columns: 1fr; }
+    .stt { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 1rem; }
+    .tag { display: none; }
+    button { padding: .6rem 1rem; font-size: .9rem; }
+    input[type=range] { height: 8px; }
+    input[type=range]::-webkit-slider-thumb { width: 20px; height: 20px; }
+    .home { padding: 1.5rem 1rem 5rem 1rem; }
+    .home h1 { font-size: 2rem; }
+    .hero { min-height: auto; padding: 1rem 0; }
+    .btn { width: 100%; text-align: center; }
+    .spec-grid { grid-template-columns: 1fr; }
+    .group-grid { grid-template-columns: 1fr; }
+    .pov-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1><svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.8l6.2 12.4H5.8L12 5.8zM11 10v4h2v-4h-2zm0 5v2h2v-2h-2z"/></svg> Aegis Radar</h1>
+  <nav><a href='#home'>Overview</a><a href='#monitor'>Command Center</a></nav>
+  <span class="tag">Live Simulation</span>
+  <span id="clk" style="color:var(--ac);font-family:'Share Tech Mono',monospace;margin-right:1rem;font-size:.8rem"></span>
+  <button id="helpBtn" type="button">Guide</button>
+  <button id="sndb" type="button" aria-pressed="true">AUDIO ON</button>
+  <button id="mode" type="button">Light Mode</button>
+</header>
+
+<div id='home' class='home'>
+  <section class='hero'>
+    <div>
+      <h1>Next-Generation <span>Maritime Collision</span> Avoidance</h1>
+      <p>Aegis is a state-of-the-art tactical radar simulator designed for bridge teams. It combines real-time ARPA tracking, predictive CPA/TCPA algorithms, environmental physics, and immersive 360-degree camera feeds to ensure total situational awareness.</p>
+      <p style="font-size:.9rem;color:var(--ac);margin-top:1.5rem"><b>STATUS: ALL SYSTEMS NOMINAL</b></p>
+      <a class='btn' href='#monitor'>Initialize Command Center</a>
+    </div>
+    <svg class='hr' viewBox="0 0 200 200" role="img" aria-label="Tactical Radar Sweep">
+      <rect width="200" height="200" rx="50%" fill="#010f07" stroke="#1c4a35" stroke-width="2"/>
+      <g fill="none" stroke="#00ff88" stroke-opacity="0.3" stroke-width="1">
+        <circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="90"/>
+        <path d="M100 10V190M10 100H190M29 29L171 171M29 171L171 29"/>
+      </g>
+      <g class='sw'>
+        <path d='M100 100L100 10A90 90 0 0 0 36 36Z' fill='#00ff88' opacity='.2'/>
+        <path d='M100 100V10' stroke='#00ff88' stroke-width='3' stroke-linecap="round"/>
+      </g>
+      <circle cx="140" cy="60" r="5" fill="#00ff88" filter="drop-shadow(0 0 4px #00ff88)"/>
+      <circle cx="60" cy="130" r="5" fill="#ffb02e" filter="drop-shadow(0 0 4px #ffb02e)"/>
+      <circle cx="125" cy="120" r="6" fill="#ff4a4a" filter="drop-shadow(0 0 4px #ff4a4a)"/>
+      <circle cx="100" cy="100" r="3" fill="#fff"/>
+    </svg>
+  </section>
+
+  <section>
+    <h2>System Capabilities</h2>
+    <div class='cards'>
+      <article class='pn'>
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <h3>Dual-Band ARPA/AIS</h3>
+        <p>Integrates X-Band radar echoes with AIS transponder data. Unlit obstacles and small crafts are detected through advanced signal-to-noise ratio algorithms.</p>
+      </article>
+      <article class='pn'>
+        <svg viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 3.8l6.2 12.4H5.8L12 5.8zM11 10v4h2v-4h-2zm0 5v2h2v-2h-2z"/></svg>
+        <h3>Dynamic Threat Assessment</h3>
+        <p>Continuously calculates Closest Point of Approach (CPA) and Time to CPA (TCPA). Triggers three distinct escalation levels with visual and auditory alarms.</p>
+      </article>
+      <article class='pn'>
+        <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM9 8h2v8H9zm4 0h2v8h-2z"/></svg>
+        <h3>360° Visual Cortex</h3>
+        <p>Four low-latency live feeds provide a panoramic bridge view. Objects breaching the 1.5km safety perimeter are automatically highlighted with targeting brackets.</p>
+      </article>
+      <article class='pn'>
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        <h3>Environmental Physics</h3>
+        <p>Simulate heavy fog, torrential rain, and snow. Clutter processing (STC/FTC) allows you to filter out weather noise while maintaining target visibility.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Vessel POV Profiles</h2>
+    <p>Visual identification profiles for key vessels encountered in the simulation.</p>
+    <div class="pov-grid">
+      <!-- Cargo Ship -->
+      <div class="pov-card">
+        <div class="pov-view">
+          <span class="pov-tag">CARGO</span>
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10,70 L90,70 L85,90 L15,90 Z" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="15" y="65" width="70" height="5" fill="#0f2a1b" stroke="#00ff88" stroke-width="1"/>
+            <rect x="60" y="35" width="25" height="30" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="65" y="40" width="15" height="10" fill="#00ff88" opacity="0.5"/>
+            <rect x="65" y="55" width="15" height="5" fill="#00ff88" opacity="0.5"/>
+            <line x1="72" y1="35" x2="72" y2="15" stroke="#00ff88" stroke-width="1"/>
+            <path d="M10,70 L5,80 L15,90" fill="none" stroke="#00ff88" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="pov-info">
+          <h3>Cargo Ship</h3>
+          <p>Large RCS, slow maneuverability. Characterized by a wide, flat bow and high bridge superstructure situated at the stern.</p>
+        </div>
+      </div>
+
+      <!-- Speedboat -->
+      <div class="pov-card">
+        <div class="pov-view">
+          <span class="pov-tag">SPEEDBOAT</span>
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50,40 L80,90 L20,90 Z" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <path d="M50,45 L70,85 L30,85 Z" fill="#0f2a1b" stroke="#00ff88" stroke-width="1"/>
+            <path d="M45,55 L55,55 L60,70 L40,70 Z" fill="#00ff88" opacity="0.4" stroke="#00ff88" stroke-width="1"/>
+            <path d="M20,90 L10,95 M80,90 L90,95" stroke="#00ff88" stroke-width="1" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="pov-info">
+          <h3>Speedboat</h3>
+          <p>Small RCS, very high speed. Low-profile deep-V hull designed for rapid transit. High visual agility but low radar signature.</p>
+        </div>
+      </div>
+
+      <!-- Passenger Ship -->
+      <div class="pov-card">
+        <div class="pov-view">
+          <span class="pov-tag">PASSENGER</span>
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10,75 L90,75 L85,90 L15,90 Z" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="20" y="45" width="60" height="30" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="25" y="30" width="50" height="15" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="35" y="15" width="30" height="15" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="25" y="50" width="50" height="5" fill="#00ff88" opacity="0.5"/>
+            <rect x="25" y="60" width="50" height="5" fill="#00ff88" opacity="0.5"/>
+            <rect x="30" y="35" width="40" height="5" fill="#00ff88" opacity="0.5"/>
+            <rect x="40" y="20" width="20" height="5" fill="#00ff88" opacity="0.5"/>
+            <rect x="15" y="45" width="5" height="10" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="80" y="45" width="5" height="10" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="pov-info">
+          <h3>Passenger Ship</h3>
+          <p>Massive target with multiple high decks. Very prominent on radar due to the large vertical superstructure and wide hull.</p>
+        </div>
+      </div>
+
+      <!-- Tanker -->
+      <div class="pov-card">
+        <div class="pov-view">
+          <span class="pov-tag">TANKER</span>
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15,70 Q50,60 85,70 L85,90 L15,90 Z" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="20" y="65" width="60" height="5" fill="#0f2a1b" stroke="#00ff88" stroke-width="1"/>
+            <rect x="70" y="40" width="15" height="25" fill="#1c4a35" stroke="#00ff88" stroke-width="1"/>
+            <rect x="75" y="45" width="5" height="5" fill="#00ff88" opacity="0.5"/>
+            <line x1="25" y1="65" x2="25" y2="55" stroke="#00ff88" stroke-width="2"/>
+            <line x1="40" y1="65" x2="40" y2="55" stroke="#00ff88" stroke-width="2"/>
+            <line x1="55" y1="65" x2="55" y2="55" stroke="#00ff88" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="pov-info">
+          <h3>Oil Tanker</h3>
+          <p>Very wide hull with a rounded bow. Exposed pipework on the main deck. High inertia and extremely limited stopping distance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Operational Specs</h2>
+    <div class="spec-grid">
+      <div class="spec-item"><h4>Radar Range</h4><b>0.75 - 24 NM</b></div>
+      <div class="spec-item"><h4>Collision Radius</h4><b>0.08 NM</b></div>
+      <div class="spec-item"><h4>Hazard Warning Range</h4><b>2.0 NM</b></div>
+      <div class="spec-item"><h4>Max Targets Tracked</h4><b>Unlimited</b></div>
+      <div class="spec-item"><h4>Sweep Rate</h4><b>24 RPM</b></div>
+      <div class="spec-item"><h4>CPA Limits</h4><b>0.1 - 3.0 NM</b></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Rules of Engagement (COLREGs)</h2>
+    <p>The system provides tactical advice based on International Regulations for Preventing Collisions at Sea.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.5rem" class="cards">
+      <div class="pn">
+        <h3>Give-Way Vessel</h3>
+        <p>If a target is on your starboard side, or if you are overtaking, you must take early and substantial action to keep clear. The system will suggest a starboard turn.</p>
+      </div>
+      <div class="pn">
+        <h3>Stand-On Vessel</h3>
+        <p>If a target is on your port side, maintain your course and speed. However, if the risk of collision continues to develop, you must act to avoid a collision.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Simulation Team Registration</h2>
+    <p>Please enter the names of the 7 group members for this simulation session.</p>
+    <div class="pn" style="margin-top:1.5rem">
+      <div class="group-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
+        <label>Member 1 <input type="text" id="g1" placeholder="Enter Name"></label>
+        <label>Member 2 <input type="text" id="g2" placeholder="Enter Name"></label>
+        <label>Member 3 <input type="text" id="g3" placeholder="Enter Name"></label>
+        <label>Member 4 <input type="text" id="g4" placeholder="Enter Name"></label>
+        <label>Member 5 <input type="text" id="g5" placeholder="Enter Name"></label>
+        <label>Member 6 <input type="text" id="g6" placeholder="Enter Name"></label>
+        <label>Member 7 <input type="text" id="g7" placeholder="Enter Name"></label>
+      </div>
+    </div>
+  </section>
+  
+  <div style="text-align:center;margin-top:4rem">
+    <a class='btn' href='#monitor'>Launch Simulation</a>
+    <small class='n' style="margin-top:2rem">Training simulation only. Not for real-world navigation. The siren and crew stations are simulated on this device.</small>
+  </div>
+</div>
+
+<main class='g' id='mon' hidden>
+  <aside id="L"></aside>
+  <section id="C">
+    <div class="stt" id="stt"></div>
+    <div id="al" role="status"></div>
+    <div class='ppi' id='ppi'>
+      <canvas id="cv" role="img" aria-label="Radar plan position indicator"></canvas>
+    </div>
+    <div id="pop" hidden></div>
+    <div class="ct" id="ct"></div>
+  </section>
+  <aside id="Rr"></aside>
+</main>
+
+<dialog id="adv"></dialog>
+<dialog id="helpDlg">
+  <h2>System Guide</h2>
+  <div style="max-height: 60vh; overflow-y: auto; padding-right: 10px;">
+    <p><b>Objective:</b> Navigate your vessel safely through the simulated waters, avoiding collisions with other ships and obstacles.</p>
+    <p><b>Controls:</b></p>
+    <ul>
+      <li><b>Your Ship:</b> Drag the white circle in the center to move your ship. The radar view will always keep your ship centered. An arrow shows your current heading.</li>
+      <li><b>Other Vessels:</b> Click and drag any target on the radar to reposition it.</li>
+      <li><b>Parameters:</b> Use the sliders to adjust your speed, course, radar range, and environmental conditions like fog and precipitation.</li>
+    </ul>
+    <p><b>Collision Detection:</b></p>
+    <ul>
+      <li>Your ship has a red dashed collision radius (0.08 NM).</li>
+      <li>If any other vessel or obstacle enters this red circle, a collision occurs, and the simulation ends.</li>
+    </ul>
+    <p><b>Alarms & Safety:</b></p>
+    <ul>
+      <li>The system calculates CPA (Closest Point of Approach) and TCPA (Time to CPA).</li>
+      <li>If a target is predicted to pass dangerously close, the system will sound an alarm.</li>
+      <li>You can activate Hazard Lights (Port=Red, Starboard=Green, Mast=White). If a nearby vessel sees your lights, they will be marked with a flashing ring and attempt to scatter to avoid you.</li>
+      <li><b>Auto Hazard Lights:</b> When enabled, the system automatically turns on all hazard lights if any vessel enters the 2.0 NM warning zone, and turns them off when the area is clear.</li>
+    </ul>
+    <p><b>Cameras:</b> The four live camera feeds (FWD, AFT, PORT, STBD) show the view from your bridge. Objects within 1.5km are highlighted with a red box.</p>
+  </div>
+  <button id="closeHelp" style="margin-top: 1rem; width: 100%;">Close</button>
+</dialog>
+
+<div id="gameover" hidden>
+  <h1>CRITICAL FAILURE</h1>
+  <p>Hull integrity compromised. Collision detected.</p>
+  <canvas id="gcv" width="800" height="400"></canvas>
+  <button id="restart">REBOOT SIMULATION</button>
+</div>
+
+<footer class="copyright">COPYRIGHT &copy; 2024 BY CMKP TO-1A</footer>
+
+<script>
+const $=i=>document.getElementById(i),rad=d=>d*Math.PI/180,rnd=(a,b)=>a+Math.random()*(b-a),
+brg=(dx,dy)=>(Math.atan2(dx,dy)*180/Math.PI+360)%360,vel=(s,c)=>[s*Math.sin(rad(c)),s*Math.cos(rad(c))],
+ad=(a,b)=>((a-b+540)%360)-180,f=(n,d=0)=>n.toFixed(d),P=n=>String(((Math.round(n)%360)+360)%360).padStart(3,'0'),
+RG=[.75,1.5,3,6,12,24],R=document.documentElement,
+SL=[['rng','Range',0,5,1,3,''],['gain','Master gain',0,100,1,60,'%'],['stc','Sea clutter (STC)',0,100,1,30,'%'],['ftc','Rain clutter (FTC)',0,100,1,0,'%'],['dec','Decay',1,3,1,2,''],
+['eblB','EBL bearing',0,359,1,45,'°'],['vrm','VRM range',0,12,.05,2,' NM'],['cpa','CPA limit',.1,3,.1,1,' NM'],['tcpa','TCPA limit',1,30,1,15,' min'],['vec','Vector time',3,30,1,12,' min'],
+['seaS','Sea state',0,6,1,2,''],['fog','Fog density',0,100,1,0,'%'],['rainA','Precipitation',0,100,1,0,'%'],['crs','Course',0,359,1,0,'°'],['thr','Throttle',0,100,1,50,'%']],
+ISL=[[[2,2.6],[2.7,3.2],[3.3,2.9],[3.2,2.2],[2.6,1.9]],[[-4.8,1],[-4,1.9],[-3.2,1.6],[-3.4,.7],[-4.2,.4]],[[.6,-5],[1.6,-4.6],[1.9,-5.7],[.8,-6.1]]],
+NV=[['N CARD ROCKY VQ 4M',2.65,3.5],['E CARD ROCKY VQ(3) 5s 4M',3.6,2.55],['S CARD ROCKY Q(6)+LFl 15s 4M',2.65,1.6],['W CARD ROCKY VQ(9) 10s 4M',1.7,2.55],['WEST HEAD LT Fl(2) 10s 18M',-3.6,2]],
+TY=[['PACIFIC STAR','Cargo ship',1,12,1,'FELIXSTOWE','280x40m'],['NORDIC SUN','Tanker',1,10,1,'ROTTERDAM','240x42m'],['BLUE HERON','Ferry',.5,18,1,'PORTSMOUTH','150x25m'],['SINAR LAUT','Cargo ship',.7,9,1,'SURABAYA','120x20m'],['TB KARYA 7','Tug',.15,7,1,'TANJUNG PERAK','32x10m'],['MINA JAYA','Fishing vessel',.06,5,0,'-','24x6m'],['SEA PEARL','Motor yacht',.04,14,0,'-','18x5m'],['WINDRUSH','Sailing yacht',.02,5,0,'-','12x4m'],['SAMUDRA 3','Tanker',.9,11,1,'BALIKPAPAN','200x32m'],['VORTEX 9','Speedboat',0.05,28,0,'-','10x3m'],['OCEANIC VOYAGER','Passenger ship',1.2,22,1,'SOUTHAMPTON','300x45m']],
+ins=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c},
+LS=[];
+ISL.forEach(p=>{p.forEach((a,i)=>{const b=p[(i+1)%p.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.04);for(let k=0;k<n;k++)LS.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,1])});
+const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]);for(let k=0;k<400;k++){const x=rnd(Math.min(...xs),Math.max(...xs)),y=rnd(Math.min(...ys),Math.max(...ys));if(ins(x,y,p))LS.push([x,y,.45])}});
+
+let rt=0,sw=0,rot=0,cup=0,sel=null,sug=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,wd=0,pk='',acc=1,W=300,dpr=1,vw={};
+let gameOver=false;
+
+const S={},own={x:0,y:0,cog:0,hdg:0,sog:10,name:'MY VESSEL',type:'Cargo ship',mmsi:'525000000'},cmd={cog:0,sog:10},cv=$('cv'),X=cv.getContext('2d'),B=document.createElement('canvas'),BX=B.getContext('2d');
+B.width=B.height=300;
+
+const spawn=(t,near)=>{if(t.obs){const b=own.cog+rnd(-50,50),d=near?rnd(1.5,8):rnd(8,10);t.x=own.x+d*Math.sin(rad(b));t.y=own.y+d*Math.cos(rad(b));t.cog=rnd(0,360);t.h=[];t.trk=false;if(sel===t)sel=null;return}const b=rnd(0,360),d=near?rnd(2.5,11):rnd(13,14),ax=own.x+rnd(-1.5,1.5),ay=own.y+rnd(-1.5,1.5);t.x=own.x+d*Math.sin(rad(b));t.y=own.y+d*Math.cos(rad(b));t.cog=brg(ax-t.x,ay-t.y);t.h=[];t.trk=false;t.mmsi='525'+Math.floor(rnd(1e5,999999));if(sel===t)sel=null};
+const V=TY.map(a=>{const t={name:a[0],type:a[1],rcs:a[2],sog:a[3],ais:a[4],dest:a[5],dim:a[6],th:0,st:0,c:null};spawn(t,1);return t});
+
+const OB=[['Unlit fishing boat',.05,2],['Drifting log',.01,1],['Lost container',.06,1],['Fishing net float',.008,1],['Small unlit craft',.03,4],['Floating debris',.012,1]],TOD={day:1,dusk:.5,night:0};
+const fixObs=()=>{const want=Math.round(1+S.fog/100*5+(1-TOD[S.tod])*4);let n=V.filter(t=>t.obs).length;while(n<want){const o=OB[Math.floor(rnd(0,OB.length))],t={name:'OBST-'+Math.floor(rnd(10,99)),type:o[0],rcs:o[1],sog:rnd(0,o[2]),ais:0,dest:'-',dim:'small',obs:1,th:0,st:0,c:null};spawn(t,1);V.push(t);n++}while(n>want){const i=V.findLastIndex(t=>t.obs);if(V[i]===sel)sel=null;V.splice(i,1);n--}};
+
+// controls
+const sl=id=>{const s=SL.find(a=>a[0]==id);return'<label>'+s[1]+'<b id="v_'+id+'"></b><input type="range" id="'+id+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'"></label>'},
+ck=(id,l,c)=>'<label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" id="'+id+'"'+(c?' checked':'')+'> '+l+'</label>',
+sg=(k,o,d)=>'<div class="seg" data-k="'+k+'">'+o.map(a=>'<button type="button" data-v="'+a[0]+'" aria-pressed="'+(a[0]==d)+'">'+a[1]+'</button>').join('')+'</div>',
+pn=(h,b)=>'<section class="pn"><h2>'+h+'</h2>'+b+'</section>';
+
+$('L').innerHTML=
+pn('Own Ship Identity',
+  '<label>Name <input type="text" id="ownName" value="'+own.name+'"></label>'+
+  '<label>Type <input type="text" id="ownType" value="'+own.type+'"></label>'+
+  '<label>MMSI <input type="text" id="ownMmsi" value="'+own.mmsi+'"></label>'
+)+
+pn('Simulation',sg('spd',[[1,'1×'],[2,'2×'],[5,'5×'],[10,'10×'],[30,'30×']],5)+'<button id="pz" type="button">Pause</button>'+sl('seaS')+sg('precip',[['none','None'],['rain','Rain'],['snow','Snow']],'none')+sl('rainA'))+
+pn('Fog and darkness',sl('fog')+sg('tod',[['day','Day'],['dusk','Dusk'],['night','Night']],'day')+'<small class="n" id="vis"></small>')+
+pn('Targets (AIS and tracked)','<div class="tw"><table id="tl"></table></div><small class="n">Click a vessel on the radar to track it. Radar-only contacts need about 3 sweeps before course and CPA appear.</small>')+
+pn('Alert log','<ul id="lg"></ul>');
+
+$('Rr').innerHTML=
+pn('Stabilisation',sg('mode',[['hup','HUP'],['cup','CUP'],['nup','NUP']],'cup'))+
+pn('Range',sl('rng'))+
+pn('Gain',sl('gain')+sl('stc')+sl('ftc')+sl('dec'))+
+pn('EBL / VRM',ck('ebl','EBL and VRM on')+sl('eblB')+sl('vrm'))+
+pn('Alarms',sl('cpa')+sl('tcpa')+ck('snd','Alarm sound',1)+ck('crw','Crew alert on imminent collision',1)+'<button id="tst" type="button" style="width:100%;margin-top:.5rem">Test alarm</button>')+
+pn('Instruments',sl('vec')+sg('vm',[['rel','Relative'],['true','True']],'rel')+ck('ais','AIS',1)+ck('arpa','ARPA tracking',1)+ck('vc','Vectors',1)+ck('trl','Trails')+ck('rg','Rings',1)+ck('ch','Chart overlay')+ck('bx','AIS data boxes')+'<button id="clr" type="button" style="width:100%;margin-top:.5rem">Clear plot marks</button>');
+
+$('ct').innerHTML=
+sl('crs')+sl('thr')+
+'<div class="b">'+
+'<button id="tr" type="button" aria-pressed="false">Trial manoeuvre</button>'+
+'<button id="ex" type="button" hidden>Execute</button>'+
+'<button id="adb" type="button">Tactical advice</button>'+
+'</div>'+
+'<div class="b" style="margin-top: .5rem; align-items: center;">'+
+'<span style="color: var(--mu);font-size:.75rem;width:100%">Hazard Lights:</span>'+
+'<button id="hlAuto" type="button" style="color:#3dd9ff; border-color:#3dd9ff; flex:1" aria-pressed="false">AUTOPILOT</button>'+
+'<button id="hlR" type="button" style="color:#ff4a4a; border-color:#ff4a4a; flex:1" aria-pressed="false">PORT</button>'+
+'<button id="hlG" type="button" style="color:#00ff88; border-color:#00ff88; flex:1" aria-pressed="false">STBD</button>'+
+'<button id="hlW" type="button" style="color:#fff; border-color:#fff; flex:1" aria-pressed="false">MAST</button>'+
+'</div>'+
+'<small class="n" style="grid-column:1/-1">Trial mode changes only the ARPA predictions. Execute turns the ship. Hazard lights warn nearby vessels to scatter. Autopilot triggers lights when targets are within 2.0 NM.</small>';
+
+const fm=(id,v)=>id=='rng'?RG[v]+' NM':id=='thr'?v+'% ('+f(v/5,1)+' kn)':v+SL.find(s=>s[0]==id)[6];
+document.querySelectorAll('input[type=range]').forEach(e=>{const u=()=>{S[e.id]=+e.value;$('v_'+e.id).textContent=fm(e.id,+e.value)};e.oninput=u;u()});
+document.querySelectorAll('input[type=checkbox]').forEach(e=>{S[e.id]=e.checked;e.onchange=()=>{S[e.id]=e.checked;if(e.id=='snd'){if(S.snd)ensureAudio();else silence();paintSnd()}}});
+document.querySelectorAll('.seg').forEach(g=>{const cv2=v=>isNaN(v)?v:+v,k=g.dataset.k;S[k]=cv2(g.querySelector('[aria-pressed=true]').dataset.v);
+g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=cv2(b.dataset.v);g.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o==b));if(S.mode=='cup')cup=own.cog}});
+
+S.trial=false;
+S.hlAuto=false;
+S.hlR=false; S.hlG=false; S.hlW=false;
+
+$('hlAuto').onclick=()=>{
+    S.hlAuto=!S.hlAuto;
+    $('hlAuto').setAttribute('aria-pressed', S.hlAuto);
+    if(!S.hlAuto) {
+        // Revert to manual states when auto is turned off
+        $('hlR').setAttribute('aria-pressed', S.hlR);
+        $('hlG').setAttribute('aria-pressed', S.hlG);
+        $('hlW').setAttribute('aria-pressed', S.hlW);
+    } else {
+        // When turning auto on, immediately evaluate
+        evaluateAutoLights();
+    }
+};
+
+$('hlR').onclick=()=>{if(S.hlAuto)return; S.hlR=!S.hlR;$('hlR').setAttribute('aria-pressed',S.hlR)};
+$('hlG').onclick=()=>{if(S.hlAuto)return; S.hlG=!S.hlG;$('hlG').setAttribute('aria-pressed',S.hlG)};
+$('hlW').onclick=()=>{if(S.hlAuto)return; S.hlW=!S.hlW;$('hlW').setAttribute('aria-pressed',S.hlW)};
+
+const evaluateAutoLights = () => {
+    if (!S.hlAuto) return;
+    let minDist = Infinity;
+    for (const t of V) {
+        if (!t.obs) {
+            const d = Math.hypot(t.x - own.x, t.y - own.y);
+            if (d < minDist) minDist = d;
+        }
+    }
+    
+    if (minDist < 2.0) {
+        S.hlR = true; S.hlG = true; S.hlW = true;
+        $('hlR').setAttribute('aria-pressed', true);
+        $('hlG').setAttribute('aria-pressed', true);
+        $('hlW').setAttribute('aria-pressed', true);
+    } else if (minDist > 2.5) { // Hysteresis
+        S.hlR = false; S.hlG = false; S.hlW = false;
+        $('hlR').setAttribute('aria-pressed', false);
+        $('hlG').setAttribute('aria-pressed', false);
+        $('hlW').setAttribute('aria-pressed', false);
+    }
+};
+
+$('ownName').oninput=()=>own.name=$('ownName').value;
+$('ownType').oninput=()=>own.type=$('ownType').value;
+$('ownMmsi').oninput=()=>own.mmsi=$('ownMmsi').value;
+
+const setTrial=on=>{S.trial=on;$('tr').setAttribute('aria-pressed',on);$('ex').hidden=!on;if(!on){$('crs').value=Math.round(cmd.cog)%360;$('thr').value=cmd.sog*5;$('crs').oninput();$('thr').oninput()}};
+$('tr').onclick=()=>setTrial(!S.trial);
+$('ex').onclick=()=>{cmd.cog=S.crs;cmd.sog=S.thr/5;S.trial=false;$('tr').setAttribute('aria-pressed',false);$('ex').hidden=true};
+$('pz').onclick=()=>{paused=!paused;$('pz').textContent=paused?'Resume':'Pause'};$('pz').textContent=paused?'Resume':'Pause';
+$('clr').onclick=()=>V.forEach(t=>t.trk=false);
+
+$('helpBtn').onclick=()=>$('helpDlg').showModal();
+$('closeHelp').onclick=()=>$('helpDlg').close();
+
+// simulation
+const ov=()=>S.trial?vel(S.thr/5,S.crs):vel(own.sog,own.cog),
+cpa=(t,o)=>{const rx=t.x-own.x,ry=t.y-own.y,v=vel(t.sog,t.cog),vx=v[0]-o[0],vy=v[1]-o[1],vv=vx*vx+vy*vy,tc=vv>1e-6?-(rx*vx+ry*vy)/vv:-1,r=Math.hypot(rx,ry);return{r,b:brg(rx,ry),d:tc<0?r:Math.hypot(rx+vx*tc,ry+vy*tc),tm:tc<0?-1:tc*60}};
+
+const triggerGameOver = (hit) => {
+    gameOver = true;
+    paused = true;
+    silence();
+    $('gameover').hidden = false;
+    $('gameover').querySelector('p').textContent = own.name + ' has been struck by ' + hit.name + '. Simulation ended.';
+    
+    // Draw the aftermath
+    const gcv = $('gcv'), gx = gcv.getContext('2d');
+    gx.fillStyle = '#050a12'; gx.fillRect(0, 0, 800, 400);
+    
+    // Sea and sky
+    gx.fillStyle = TOD[S.tod] === 0 ? '#02040a' : TOD[S.tod] === 1 ? '#5f9bd6' : '#2b3a67';
+    gx.fillRect(0, 0, 800, 200);
+    gx.fillStyle = TOD[S.tod] === 0 ? '#050a12' : '#16253d';
+    gx.fillRect(0, 200, 800, 200);
+    
+    // Collision visual
+    gx.save();
+    gx.translate(400, 200);
+    // Hit ship
+    gx.fillStyle = '#222';
+    gx.fillRect(-150, -40, 200, 80);
+    // Own ship
+    gx.fillStyle = '#333';
+    gx.fillRect(50, -30, 150, 60);
+    // Explosion / Damage
+    gx.fillStyle = 'rgba(255,74,74,0.8)';
+    gx.beginPath(); gx.arc(50, 0, 40, 0, 6.2832); gx.fill();
+    gx.fillStyle = 'rgba(255,176,46,0.9)';
+    gx.beginPath(); gx.arc(50, 0, 25, 0, 6.2832); gx.fill();
+    gx.fillStyle = '#fff';
+    gx.beginPath(); gx.arc(50, 0, 10, 0, 6.2832); gx.fill();
+    
+    // Camera overlay UI
+    gx.strokeStyle = '#ff4a4a'; gx.lineWidth = 4;
+    gx.strokeRect(20, 20, 760, 360);
+    gx.fillStyle = '#ff4a4a'; gx.font = 'bold 24px monospace';
+    gx.fillText('REC', 40, 60);
+    gx.fillStyle = '#fff'; gx.font = '16px monospace';
+    gx.fillText('FWD CAM - CRITICAL FAILURE', 550, 60);
+    gx.restore();
+};
+
+const sim=ds=>{
+  if(gameOver) return;
+  fixObs();
+  evaluateAutoLights(); // Check autopilot states every frame
+  
+  if(!S.trial){cmd.cog=S.crs;cmd.sog=S.thr/5}
+  const dc=ad(cmd.cog,own.cog);own.cog=(own.cog+Math.sign(dc)*Math.min(Math.abs(dc),2*ds)+360)%360;
+  own.sog+=Math.sign(cmd.sog-own.sog)*Math.min(Math.abs(cmd.sog-own.sog),.15*ds);
+  own.hdg=own.cog+S.seaS*.7*Math.sin(rt*.9);if(Math.abs(dc)<.3)cup=own.cog;
+  const h=ds/3600;for(const o of [own,...V]){const v=vel(o.sog,o.cog);o.x+=v[0]*h;o.y+=v[1]*h}
+  
+  for(const t of V){
+    if(Math.random()<ds*.004)t.cog=(t.cog+rnd(-20,20)+360)%360;
+    if((t.th+=ds)>15){t.th=0;t.h.push([t.x,t.y]);if(t.h.length>40)t.h.shift()}
+    if(Math.hypot(t.x-own.x,t.y-own.y)>15)spawn(t);
+    
+    const dist=Math.hypot(t.x-own.x,t.y-own.y);
+    
+    // Collision detection
+    if (dist < 0.08 && !t.obs) {
+        triggerGameOver(t);
+        return;
+    }
+    
+    // Scatter logic & Hazard Marking
+    const lightsOn = S.hlR || S.hlG || S.hlW;
+    const hazardRange = 2.0; // NM
+    t.hazardWarn = false;
+
+    if(lightsOn && dist < hazardRange && !t.obs){
+        t.hazardWarn = true;
+        if (dist < 1.5) {
+            const away=brg(t.x-own.x,t.y-own.y);
+            t.cog=(away+rnd(-30,30)+360)%360;
+            t.sog=Math.max(t.sog,12);
+            if(!t.scattered){
+                t.scattered=true;
+                addLog(t.name+' saw our hazard lights and altered course to scatter.');
+            }
+        }
+    } else if(dist>3){
+        t.scattered=false;
+    }
+    
+    const c=t.c=cpa(t,ov());t.det=sig(t.rcs,c.r)/th()>=1;if(S.arpa&&t.det&&!t.trk&&c.r<Math.max(S.cpa*2.5,1.5)){t.trk=true;t.tq=rt}
+    const k=t.k=t.det||t.ais||t.trk,v=valid(t);t.st=k&&v&&c.tm>=0&&c.d<S.cpa&&c.tm<S.tcpa?2:k&&v&&c.tm>=0&&c.d<S.cpa*1.6&&c.tm<S.tcpa*1.6?1:0;
+    if(k&&(c.r<.25||(v&&c.tm>=0&&c.tm<5&&c.d<Math.max(.15,S.cpa*.3))))t.st=3
+  }
+};
+
+// view and radar video
+const setView=()=>{const Rr=W/2-26*dpr,rg=RG[S.rng];rot=S.mode=='nup'?0:-(S.mode=='hup'?own.hdg:cup);const a=rad(rot);vw={cx:W/2,cy:W/2,R:Rr,rg,s:Rr/rg,cr:Math.cos(a),sr:Math.sin(a)}},
+r2s=(dx,dy)=>[vw.cx+vw.s*(dx*vw.cr+dy*vw.sr),vw.cy-vw.s*(dy*vw.cr-dx*vw.sr)],w2s=(x,y)=>r2s(x-own.x,y-own.y),
+th=()=>.03/(.2+1.6*S.gain/100),sig=(rcs,r)=>rcs*6/(r*r+1),
+col=k=>k<2?'#00ff88':k<6?'#c6ff3d':'#ff8a3d',
+dot=(px,py,z,k)=>{BX.globalAlpha=Math.min(1,.45+k/6);BX.fillStyle=col(k);BX.fillRect(px-z,py-z,2*z,2*z)},
+sec=(dx,dy,a0,w)=>(brg(dx,dy)+rot+720-a0)%360<w;
+const paint=(a0,w)=>{const t0=th(),Z=dpr;
+for(const p of LS){const dx=p[0]-own.x,dy=p[1]-own.y,r=Math.hypot(dx,dy);if(r>vw.rg||!sec(dx,dy,a0,w))continue;const k=sig(.6*p[2],r)/t0;if(k>1){const q=r2s(dx,dy);dot(q[0],q[1],1.3*Z,k)}}
+for(const n of NV){const dx=n[1]-own.x,dy=n[2]-own.y,r=Math.hypot(dx,dy);if(r>vw.rg||!sec(dx,dy,a0,w))continue;const k=sig(.05,r)/t0;if(k>1){const q=r2s(dx,dy);dot(q[0],q[1],1.5*Z,k)}}
+for(const t of V){const dx=t.x-own.x,dy=t.y-own.y,r=Math.hypot(dx,dy);if(r>vw.rg||!sec(dx,dy,a0,w))continue;const k=sig(t.rcs,r)/t0;if(k>1){const q=r2s(dx,dy);dot(q[0],q[1],(1.5+t.rcs*2.5)*Z,k)}}
+const cl=(n,rm,pw,k)=>{for(let i=Math.round(n);i>0;i--){const r=rm*Math.pow(Math.random(),pw),b=(a0+Math.random()*w-rot+720)%360,q=r2s(r*Math.sin(rad(b)),r*Math.cos(rad(b)));dot(q[0],q[1],Z,k)}};
+cl(w*S.seaS*.6*(1-S.stc/100)*(S.gain/100+.4),Math.min(vw.rg,.6+S.seaS*.35),1.8,7);
+cl(w*3*Math.pow(S.gain/100,3),vw.rg,.5,1.2);
+if(S.precip!=='none') cl(w*S.rainA*.08*(1-S.ftc/100),vw.rg,.5,2.5)};
+
+const tick=dt=>{
+  if(gameOver) return;
+  const ds=paused?0:dt*S.spd;rt+=dt;const a0=sw;sw=(sw+144*dt)%360;sim(ds);setView();const key=S.rng+S.mode;
+  if(key!=pk){BX.clearRect(0,0,W,W);pk=key}
+  BX.globalCompositeOperation='destination-out';BX.globalAlpha=1;
+  BX.fillStyle='rgba(0,0,0,'+(1-Math.pow(1-[0,.04,.022,.012][S.dec],dt*60))+')';BX.fillRect(0,0,W,W);
+  BX.globalCompositeOperation='source-over';
+  paint(a0,(sw-a0+360)%360)
+};
+
+// Weather Particles
+const particles = Array.from({length: 100}, () => ({
+    x: Math.random(), y: Math.random(), speed: 0.5 + Math.random() * 0.5, size: Math.random() * 2 + 1
+}));
+
+const drawWeather = (ctx, w, h, isCam) => {
+    if (S.precip === 'none' || S.rainA <= 0) return;
+    const count = Math.floor(S.rainA / 100 * particles.length);
+    ctx.fillStyle = S.precip === 'rain' ? 'rgba(150,200,255,0.6)' : 'rgba(255,255,255,0.8)';
+    ctx.strokeStyle = S.precip === 'rain' ? 'rgba(150,200,255,0.6)' : 'rgba(255,255,255,0.8)';
+    
+    for (let i = 0; i < count; i++) {
+        const p = particles[i];
+        if (S.precip === 'rain') {
+            ctx.beginPath();
+            ctx.moveTo(p.x * w, p.y * h);
+            ctx.lineTo(p.x * w - 2, p.y * h + 10);
+            ctx.lineWidth = p.size * (isCam ? 1 : 0.5);
+            ctx.stroke();
+        } else {
+            ctx.beginPath();
+            ctx.arc(p.x * w, p.y * h, p.size * (isCam ? 1.5 : 1), 0, 6.2832);
+            ctx.fill();
+        }
+    }
+};
+const updateWeather = (dt) => {
+    if (S.precip === 'none' || S.rainA <= 0) return;
+    const count = Math.floor(S.rainA / 100 * particles.length);
+    for (let i = 0; i < count; i++) {
+        const p = particles[i];
+        p.y += p.speed * dt * 0.5;
+        if (S.precip === 'rain') p.x -= dt * 0.1;
+        if (p.y > 1) { p.y = 0; p.x = Math.random(); }
+    }
+};
+
+// drawing
+const SC=['#00ff88','#ffb02e','#ff4a4a','#ff2a8a'],MF='"Share Tech Mono",monospace',
+tri=(px,py,c,col,z)=>{X.save();X.translate(px,py);X.rotate(rad(c));X.strokeStyle=col;X.fillStyle=col;X.beginPath();X.moveTo(0,-z);X.lineTo(z*.6,z*.8);X.lineTo(-z*.6,z*.8);X.closePath();X.fill();X.stroke();X.restore()},
+valid=t=>t.ais||(t.trk&&rt-t.tq>7.5);
+
+const draw=()=>{
+  if(W<100) return;
+  const{cx,cy,R:Rr,s,rg}=vw,Z=dpr;
+  X.fillStyle='#06100b';X.fillRect(0,0,W,W);
+  X.save();X.beginPath();X.arc(cx,cy,Rr,0,6.2832);X.clip();
+  X.fillStyle=S.ch?'#123f78':'#02100a';X.fillRect(0,0,W,W);
+  
+  if(S.ch){
+    X.lineWidth=Z;X.font=10*Z+'px '+MF;
+    ISL.forEach(p=>{X.beginPath();p.forEach((a,i)=>{const q=w2s(a[0],a[1]);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])});X.closePath();X.fillStyle='#b9a56a';X.fill();X.strokeStyle='#6d5d2f';X.stroke()});
+    NV.forEach(n=>{const q=w2s(n[1],n[2]);X.fillStyle='#f2d640';X.fillRect(q[0]-3*Z,q[1]-3*Z,6*Z,6*Z);if(rg<=6){X.fillStyle='#fff';X.textAlign='left';X.fillText(n[0],q[0]+6*Z,q[1]+3*Z)}});
+  }
+  
+  X.globalAlpha=1;X.drawImage(B,0,0);X.restore();
+  
+  X.lineWidth=Z;X.strokeStyle='#1c4a35';X.fillStyle='#00ff88';X.font=11*Z+'px '+MF;X.textAlign='left';
+  
+  if(S.rg)for(let i=1;i<=4;i++){const q=Rr*i/4;X.beginPath();X.arc(cx,cy,q,0,6.2832);X.stroke();X.fillText(f(rg*i/4,2),cx+q*.707+3*Z,cy-q*.707-2*Z)}
+  
+  X.textAlign='center';for(let a=0;a<360;a+=5){const q=rad(a),u=Math.sin(q),v=-Math.cos(q),l=(a%10?4:8)*Z;X.beginPath();X.moveTo(cx+u*Rr,cy+v*Rr);X.lineTo(cx+u*(Rr+l),cy+v*(Rr+l));X.stroke();if(!(a%30))X.fillText(P(a-rot),cx+u*(Rr+17*Z),cy+v*(Rr+17*Z)+4*Z)}
+  
+  let a=rad(own.hdg+rot);X.strokeStyle='rgba(255,255,255,0.3)';X.beginPath();X.moveTo(cx,cy);X.lineTo(cx+Math.sin(a)*Rr,cy-Math.cos(a)*Rr);X.stroke();
+  a=rad(sw);X.strokeStyle='rgba(0,255,136,.8)';X.lineWidth=3*Z;X.beginPath();X.moveTo(cx,cy);X.lineTo(cx+Math.sin(a)*Rr,cy-Math.cos(a)*Rr);X.stroke();X.lineWidth=Z;
+  
+  // HUD Brackets
+  X.strokeStyle='rgba(0,255,136,0.4)';X.lineWidth=2*Z;
+  const br=20*Z;
+  X.beginPath();X.moveTo(cx-Rr+br,cy-Rr);X.lineTo(cx-Rr,cy-Rr);X.lineTo(cx-Rr,cy-Rr+br);X.stroke();
+  X.beginPath();X.moveTo(cx+Rr-br,cy-Rr);X.lineTo(cx+Rr,cy-Rr);X.lineTo(cx+Rr,cy-Rr+br);X.stroke();
+  X.beginPath();X.moveTo(cx-Rr+br,cy+Rr);X.lineTo(cx-Rr,cy+Rr);X.lineTo(cx-Rr,cy+Rr-br);X.stroke();
+  X.beginPath();X.moveTo(cx+Rr-br,cy+Rr);X.lineTo(cx+Rr,cy+Rr);X.lineTo(cx+Rr,cy+Rr-br);X.stroke();
+
+  if(S.cpa*s<Rr){X.setLineDash([4*Z,4*Z]);X.strokeStyle='rgba(255,176,46,0.6)';X.beginPath();X.arc(cx,cy,S.cpa*s,0,6.2832);X.stroke();X.setLineDash([])}
+  {const vr=visNM()*s;if(vr<Rr){X.setLineDash([2*Z,5*Z]);X.strokeStyle='rgba(61,217,255,0.6)';X.beginPath();X.arc(cx,cy,vr,0,6.2832);X.stroke();X.setLineDash([]);X.fillStyle='#3dd9ff';X.textAlign='left';X.fillText('VIS',cx+vr*.707+3*Z,cy+vr*.707+11*Z)}}
+  if(S.ebl){X.strokeStyle='rgba(255,176,46,0.6)';a=rad(S.eblB+rot);X.beginPath();X.moveTo(cx,cy);X.lineTo(cx+Math.sin(a)*Rr,cy-Math.cos(a)*Rr);X.stroke();if(S.vrm<=rg){X.beginPath();X.arc(cx,cy,S.vrm*s,0,6.2832);X.stroke()}}
+  
+  // Draw Collision Radius
+  const COLLISION_RADIUS = 0.08;
+  if (COLLISION_RADIUS * s < Rr) {
+      X.setLineDash([4*Z, 4*Z]);
+      X.strokeStyle = 'rgba(255, 74, 74, 0.8)';
+      X.beginPath();
+      X.arc(cx, cy, COLLISION_RADIUS * s, 0, 6.2832);
+      X.stroke();
+      X.setLineDash([]);
+      X.fillStyle = 'rgba(255, 74, 74, 0.8)';
+      X.textAlign = 'center';
+      X.font = 'bold 9px monospace';
+      X.fillText('COLLISION ZONE', cx, cy + COLLISION_RADIUS * s + 12*Z);
+  }
+
+  // Draw Own Ship (Center)
+  X.strokeStyle='#fff';X.lineWidth=2*Z;X.beginPath();X.arc(cx,cy,8*Z,0,6.2832);X.stroke();
+  X.fillStyle='rgba(255,255,255,0.2)';X.beginPath();X.arc(cx,cy,8*Z,0,6.2832);X.fill();
+  
+  // Own ship heading arrow
+  X.save();
+  X.translate(cx, cy);
+  X.rotate(rad(own.hdg + rot));
+  X.beginPath();
+  X.moveTo(0, -18*Z);
+  X.lineTo(8*Z, -6*Z);
+  X.lineTo(-8*Z, -6*Z);
+  X.closePath();
+  X.fillStyle = '#fff';
+  X.fill();
+  X.strokeStyle = '#00ff88';
+  X.lineWidth = 1.5*Z;
+  X.stroke();
+  X.restore();
+
+  // Own hazard lights
+  const aL = rad(own.hdg + rot);
+  const ux = Math.sin(aL), uy = -Math.cos(aL);
+  const rx = Math.cos(aL), ry = Math.sin(aL);
+  if (S.hlR) { X.fillStyle = '#ff4a4a'; X.beginPath(); X.arc(cx - rx*14*Z, cy - ry*14*Z, 5*Z, 0, 6.2832); X.fill(); }
+  if (S.hlG) { X.fillStyle = '#00ff88'; X.beginPath(); X.arc(cx + rx*14*Z, cy + ry*14*Z, 5*Z, 0, 6.2832); X.fill(); }
+  if (S.hlW) { X.fillStyle = '#fff'; X.beginPath(); X.arc(cx + ux*18*Z, cy + uy*18*Z, 4*Z, 0, 6.2832); X.fill(); X.beginPath(); X.arc(cx - ux*18*Z, cy - uy*18*Z, 3*Z, 0, 6.2832); X.fill(); }
+
+  X.font=10*Z+'px '+MF;const o=ov(),vt=S.vec/60;
+  
+  for(const t of V){
+    const q=w2s(t.x,t.y);if(Math.hypot(q[0]-cx,q[1]-cy)>Rr)continue;
+    if(S.trl)for(const p of t.h){const e=w2s(p[0],p[1]);X.fillStyle='rgba(0,255,136,0.3)';X.fillRect(e[0]-Z,e[1]-Z,2*Z,2*Z)}
+    const c=SC[t.st];X.fillStyle=c;X.textAlign='left';
+    if(S.ais&&t.ais){tri(q[0],q[1],t.cog+rot,'#3dd9ff',8*Z);if(S.bx)X.fillText(t.name+' '+f(t.sog,1)+' kn',q[0]+12*Z,q[1]+14*Z)}
+    if(S.arpa&&t.trk){
+      X.strokeStyle=c;X.beginPath();X.arc(q[0],q[1],9*Z,0,6.2832);X.stroke();
+      if(S.vc&&valid(t)){const tv=vel(t.sog,t.cog),rv=S.vm=='rel'?[tv[0]-o[0],tv[1]-o[1]]:tv,rx=t.x-own.x,ry=t.y-own.y,e=r2s(rx+rv[0]*vt,ry+rv[1]*vt);X.beginPath();X.moveTo(q[0],q[1]);X.lineTo(e[0],e[1]);X.stroke()}
+      X.fillText(t.name.slice(0,9)+(valid(t)?' '+f(t.c.d,1)+'/'+(t.c.tm<0?'-':f(t.c.tm)):' ACQ'),q[0]+12*Z,q[1]-10*Z)
+    }
+    
+    // Hazard warning ring
+    if(t.hazardWarn) {
+        if (Math.floor(rt * 4) % 2 === 0) {
+            X.strokeStyle = '#ffb02e';
+            X.lineWidth = 2 * Z;
+            X.beginPath();
+            X.arc(q[0], q[1], 16 * Z, 0, 6.2832);
+            X.stroke();
+            X.fillStyle = '#ffb02e';
+            X.font = '9px monospace';
+            X.textAlign = 'center';
+            X.fillText('WARN', q[0], q[1] - 20*Z);
+        }
+    }
+    
+    if(t===sel){X.strokeStyle='#e8fff0';X.strokeRect(q[0]-14*Z,q[1]-14*Z,28*Z,28*Z)}
+  }
+  
+  if (sel === own) { X.strokeStyle = '#fff'; X.strokeRect(cx-22*Z, cy-22*Z, 44*Z, 44*Z); }
+  
+  X.font=12*Z+'px '+MF;X.textAlign='left';X.fillStyle='#00ff88';X.fillText(S.mode.toUpperCase()+'  '+rg+' NM',12*Z,18*Z);
+  if(S.trial){X.fillStyle='#ffb02e';X.textAlign='right';X.fillText('TRIAL '+P(S.crs)+'° '+f(S.thr/5,1)+' kn',W-12*Z,18*Z)}
+};
+
+// readouts
+const gr=t=>{const r=Math.hypot(t.x-own.x,t.y-own.y),g=(.03/sig(t.rcs,r)-.2)/1.6*100;return g>100?'above 100%':f(Math.max(0,g))+'%'},
+pop=t=>{
+  if (t === own) {
+      return '<div class="ph"><b>'+own.name+'</b><button id="px" type="button" aria-label="Close">×</button></div><div class="pb">'+
+             '<div class="pop-row"><span>MMSI</span><b>'+own.mmsi+'</b></div>'+
+             '<div class="pop-row"><span>TYPE</span><b>'+own.type+'</b></div>'+
+             '<div class="pop-row"><span>SPD / COG</span><b>'+f(own.sog,1)+' kn / '+P(own.cog)+'°</b></div>'+
+             '<div class="pop-row"><span>HDG</span><b>'+P(own.hdg)+'°</b></div>'+
+             '<div style="margin-top:.5rem;font-size:.7rem;color:var(--mu);text-transform:uppercase;letter-spacing:1px;text-align:left;">Hazard Lights</div>'+
+             '<div class="pop-row"><span>PORT</span><b>'+(S.hlR?'<span style="color:#ff4a4a">ON</span>':'OFF')+'</b></div>'+
+             '<div class="pop-row"><span>STBD</span><b>'+(S.hlG?'<span style="color:#00ff88">ON</span>':'OFF')+'</b></div>'+
+             '<div class="pop-row"><span>MAST</span><b>'+(S.hlW?'<span style="color:#fff">ON</span>':'OFF')+'</b></div>'+
+             '</div>';
+  }
+  const c=t.c,v=valid(t);
+  return '<div class="ph'+(t.st>1?' al':'')+'"><b>'+t.name+'</b><button id="px" type="button" aria-label="Close">×</button></div>'+
+         '<div class="pb">'+
+         (t.ais?'<div class="pop-row"><span>MMSI</span><b>'+t.mmsi+'</b></div><div class="pop-row"><span>TYPE/DIM</span><b>'+t.type+'<br>'+t.dim+'</b></div><div class="pop-row"><span>DEST</span><b>'+t.dest+'</b></div>':'<div class="pop-row"><span>DATA</span><b>Radar only (No AIS)</b></div>')+
+         '<div class="pop-row"><span>BRG</span><b>'+P(c.b)+'° T</b></div>'+
+         '<div class="pop-row"><span>RNG</span><b>'+f(c.r,2)+' NM</b></div>'+
+         (v?'<div class="pop-row"><span>SPD</span><b>'+f(t.sog,1)+' kn</b></div><div class="pop-row"><span>COG</span><b>'+P(t.cog)+'°</b></div><div class="pop-row"><span>CPA</span><b>'+f(c.d,2)+' NM</b></div><div class="pop-row"><span>TCPA</span><b>'+(c.tm<0?'none':f(c.tm,1)+' min')+'</b></div>':'<div class="pop-row"><span>STATUS</span><b>Plotting (3 sweeps)</b></div>')+
+         '<div class="pop-row"><span>LOOKOUT</span><b>'+(see(t)?'can see it':'cannot see it')+'</b></div>'+
+         '<div class="pop-row"><span>GAIN REQ</span><b>'+gr(t)+'</b></div>'+
+         '</div>';
+};
+
+const ui=()=>{
+  if(gameOver) return;
+  const rg=RG[S.rng];
+  
+  // Nearest Contact Proximity
+  let ncp = Infinity;
+  for(const t of V) { if(t.k) ncp = Math.min(ncp, t.c.r); }
+  const ncpStr = ncp === Infinity ? 'CLEAR' : f(ncp, 2) + ' NM';
+  
+  $('stt').innerHTML=[['RNG',rg+' NM'],['GAIN',S.gain+'%'],['STC',S.stc+'%'],['FTC',S.ftc+'%'],['VEC',(S.vm=='rel'?'REL ':'TRUE ')+S.vec+' MIN'],['EBL',S.ebl?P(S.eblB)+'°':'OFF'],['VRM',S.ebl?f(S.vrm,2)+' NM':'OFF'],['HDG',P(own.hdg)+'°'],['SOG',f(own.sog,1)+' KN'],['NEAREST',ncpStr],['SIM',paused?'PAUSED':S.spd+'×'],['VIS',f(visNM(),1)+' NM']].map(a=>'<div><small>'+a[0]+'</small><b>'+a[1]+'</b></div>').join('');
+  
+  let top=null;for(const t of V)if(t.st&&(!top||t.st>top.st||(t.st==top.st&&t.c.r<top.c.r)))top=t;
+  const lv2=top?top.st:0,al=$('al');al.className=lv2>1?'a':'';
+  al.textContent=top?['','Caution: ','CPA alarm: ','IMMINENT COLLISION: '][lv2]+top.name+(top.c.r<.25?' is '+f(top.c.r,2)+' NM away':(lv2>1?' passes within ':' may pass within ')+f(top.c.d,2)+' NM in '+f(top.c.tm,1)+' min'):'No collision risk detected';
+  warn(lv2,top);
+  
+  $('tl').innerHTML='<tr><th>Name<th>Brg<th>Rng<th>Crs<th>Spd<th>CPA<th>TCPA</tr>'+V.map((t,i)=>{if(!(t.ais||t.trk))return'';const c=t.c,v=valid(t);return'<tr data-i="'+i+'" class="s'+t.st+(t===sel?' sel':'')+'"><td>'+t.name+'<td>'+P(c.b)+'<td>'+f(c.r,1)+'<td>'+(v?P(t.cog):'-')+'<td>'+(v?f(t.sog,1):'-')+'<td>'+(v?f(c.d,2):'-')+'<td>'+(v&&c.tm>=0?f(c.tm,1):'-')+'</tr>'}).join('');
+  
+  $('pop').hidden=!sel;if(sel)$('pop').innerHTML=pop(sel);
+  look();$('vis').textContent='Lookout sees lit vessels to '+f(visNM(),1)+' NM and unlit obstacles to '+f(visNM()*.2,1)+' NM. More hazards appear as fog and darkness increase.';
+  $('clk').textContent=new Date().toLocaleTimeString([],{hour12:false});
+};
+
+$('tl').onclick=e=>{const r=e.target.closest('tr[data-i]');if(r)sel=V[+r.dataset.i]};
+$('pop').onclick=e=>{if(e.target.id=='px')sel=null};
+
+/* ---------- Pointer events ---------- */
+let dragTarget = null;
+let dragStart = { x: 0, y: 0, ownX: 0, ownY: 0 };
+
+const getMouseNM = (e) => {
+  const b = cv.getBoundingClientRect();
+  const mx = (e.clientX - b.left) * W / b.width;
+  const my = (e.clientY - b.top) * W / b.height;
+  const u = (mx - vw.cx) / vw.s, v = (vw.cy - my) / vw.s;
+  const dx = u * vw.cr - v * vw.sr;
+  const dy = u * vw.sr + v * vw.cr;
+  return { x: own.x + dx, y: own.y + dy };
+};
+
+cv.onpointerdown = e => {
+  if(gameOver) return;
+  cv.setPointerCapture(e.pointerId);
+  const b = cv.getBoundingClientRect(), mx = (e.clientX - b.left) * W / b.width, my = (e.clientY - b.top) * W / b.height;
+  
+  const distToCenter = Math.hypot(mx - vw.cx, my - vw.cy);
+  if (distToCenter < 30 * dpr) {
+      sel = own;
+      dragTarget = own;
+      dragStart = { x: mx, y: my, ownX: own.x, ownY: own.y };
+      return;
+  }
+  
+  let best = null, bd = 25 * dpr;
+  for (const t of V) {
+    const q = w2s(t.x, t.y), r = Math.hypot(t.x - own.x, t.y - own.y);
+    if (r > vw.rg || !(sig(t.rcs, r) / th() >= 1 || t.trk || (S.ais && t.ais))) continue;
+    const d = Math.hypot(q[0] - mx, q[1] - my);
+    if (d < bd) { bd = d; best = t; }
+  }
+  if (best) {
+    dragTarget = best;
+    sel = best;
+    if (S.arpa && !best.trk) { best.trk = true; best.tq = rt; }
+  }
+};
+
+cv.onpointermove = e => {
+  if (!dragTarget || gameOver) return;
+  
+  const b = cv.getBoundingClientRect(), mx = (e.clientX - b.left) * W / b.width, my = (e.clientY - b.top) * W / b.height;
+  
+  if (dragTarget === own) {
+      const dx = mx - dragStart.x;
+      const dy = my - dragStart.y;
+      const du = dx / vw.s;
+      const dv = -dy / vw.s;
+      const worldDx = du * vw.cr - dv * vw.sr;
+      const worldDy = du * vw.sr + dv * vw.cr;
+      
+      own.x = dragStart.ownX + worldDx;
+      own.y = dragStart.ownY + worldDy;
+      
+      V.forEach(t => t.h = []);
+      return;
+  }
+  
+  const nm = getMouseNM(e);
+  dragTarget.x = nm.x;
+  dragTarget.y = nm.y;
+  dragTarget.h = [];
+};
+
+cv.onpointerup = e => {
+  dragTarget = null;
+  cv.releasePointerCapture(e.pointerId);
+};
+
+// tactical advice
+const advice=()=>{let t=null;for(const v of V)if(v.k&&v.st>=2&&(!t||v.st>t.st||(v.st==t.st&&v.c.tm<t.c.tm)))t=v;
+if(!t)return'<h3>No risk of collision</h3><p>No tracked or AIS vessel is predicted to pass inside the CPA limit within the TCPA limit.</p><button id="cl" type="button">Close</button>';
+const c=t.c,rb=(c.b-own.hdg+360)%360,tb=(brg(own.x-t.x,own.y-t.y)-t.cog+360)%360;let sit,rule,give=true;
+if(tb>112.5&&tb<247.5&&own.sog>t.sog){sit='You are overtaking '+t.name+'.';rule='Rule 13: a vessel overtaking another keeps clear of it until she is finally past and clear.'}
+else if((rb<10||rb>350)&&Math.abs(ad(t.cog,own.cog+180))<15){sit=t.name+' is almost head-on.';rule='Rule 14: in a head-on meeting each vessel alters course to starboard so they pass port to port.'}
+else if(rb<112.5){sit=t.name+' is on your starboard side.';rule='Rule 15: when vessels cross, the one that has the other on her starboard side keeps out of the way and avoids crossing ahead.'}
+else if(rb>247.5){give=false;sit=t.name+' is on your port side.';rule='Rule 17: as the stand-on vessel you keep your course and speed, but you may act early if the other vessel does not keep clear.'}
+else{give=false;sit=t.name+' is overtaking you.';rule='Rule 13: as the vessel being overtaken you keep your course and speed.'}
+let act='<b>STAND-ON.</b> Keep course and speed and keep watching '+t.name+'. If it does not act, alter course early and do not turn to port for a vessel on your port side.';sug=0;
+if(give){let d=5,cc;for(;d<=90;d+=5){cc=cpa(t,vel(own.sog,own.cog+d));if(cc.d>=S.cpa)break}
+if(d<=90){sug=(own.cog+d)%360;act='<b>GIVE-WAY.</b> Make an early, large alteration: turn '+d+'° to starboard to '+P(sug)+'°. The predicted CPA becomes '+f(cc.d,2)+' NM.</p><p><button id="ap" type="button">Apply as trial</button>'}
+else act='<b>GIVE-WAY.</b> No simple course change clears the CPA limit. Reduce speed and alter course substantially.'}
+return'<h3>Situation: '+t.name+'</h3><p>'+sit+' Risk of collision exists: CPA '+f(c.d,2)+' NM in '+f(c.tm,0)+' min.</p><p>'+rule+'</p><h3>Suggested manoeuvre</h3><p>'+act+'</p><p><button id="cl" type="button">Close</button></p><small class="n">Training aid only. Follow the real COLREGs and good seamanship.</small>'};
+$('adb').onclick=()=>{$('adv').innerHTML=advice();$('adv').showModal()};
+$('adv').onclick=e=>{if(e.target.id=='cl')$('adv').close();if(e.target.id=='ap'){setTrial(true);$('crs').value=sug;$('crs').oninput();$('adv').close()}};
+
+// Lookout cams
+$('C').insertAdjacentHTML('beforeend','<section class="pn"><h2>Live Camera Feeds (1.5km Highlight)</h2><div class="cam-grid"><canvas id="lkF" width="360" height="120"></canvas><canvas id="lkA" width="360" height="120"></canvas><canvas id="lkP" width="360" height="120"></canvas><canvas id="lkS" width="360" height="120"></canvas></div><small class="n">Forward, Aft, Port, and Starboard feeds. Objects within 1.5 km are highlighted in red.</small></section>');
+document.body.insertAdjacentHTML('beforeend','<div id=ga role=alertdialog aria-labelledby=gh hidden><h2 id=gh>General alarm: collision imminent</h2><p id=gm></p><p>Announcement: attention all crew, collision danger. Go to your stations now.</p><ul id=gs></ul><button id=gx type=button>Stand down</button></div>');
+
+const CR=['Bridge team','Engine room','Deck crew','Crew quarters','Master'];
+let lv=0,pl=0,ga=false,gt=0,ak=[],mute=0,clr=0,tt=0,hinted=0;
+const visNM=()=>({day:12,dusk:6,night:3}[S.tod])*(1-.93*S.fog/100);
+const see=t=>t.c.r<visNM()*(t.obs?.2:1);
+const addLog=m=>{const l=$('lg'),li=document.createElement('li'),tm=document.createElement('time');tm.textContent=new Date().toLocaleTimeString([],{hour12:false})+' ';li.append(tm,m);l.prepend(li);while(l.children.length>30)l.lastChild.remove()};
+
+/* ---------- audio engine ---------- */
+let AC=null,MASTER=null,audioReady=false;
+const tones=new Set();
+let sndLv=0,nn=0;
+const paintSnd=()=>{const b=$('sndb');if(!b)return;
+if(!S.snd){b.textContent='AUDIO OFF';b.setAttribute('aria-pressed','false');b.title='Alarm sound is switched off'}
+else if(audioReady){b.textContent='AUDIO ON';b.setAttribute('aria-pressed','true');b.title='Alarm sound is on'}
+else{b.textContent='ENABLE AUDIO';b.setAttribute('aria-pressed','false');b.title='Click once so the browser allows alarm sounds'}};
+const ensureAudio=()=>{
+try{
+if(!AC&&(window.AudioContext||window.webkitAudioContext)){const A=window.AudioContext||window.webkitAudioContext;AC=new A();MASTER=AC.createGain();MASTER.gain.value=.9;MASTER.connect(AC.destination)}
+if(AC&&AC.state==='suspended')AC.resume().then(()=>{audioReady=AC.state==='running';paintSnd()}).catch(()=>{});
+audioReady=!!AC&&AC.state==='running';
+}catch(e){audioReady=false}
+paintSnd();return audioReady};
+const silence=()=>{for(const o of tones){try{o.stop()}catch(e){}}tones.clear()};
+const beep=(fq,d,v,ty)=>{
+if(!S.snd||!audioReady||!AC||!MASTER)return;
+const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+o.type=ty||'square';o.frequency.setValueAtTime(fq,t);
+g.gain.setValueAtTime(.0001,t);
+g.gain.exponentialRampToValueAtTime(Math.max(.001,v||.15),t+.015);
+g.gain.exponentialRampToValueAtTime(.0001,t+d);
+o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+d+.05);
+tones.add(o);o.onended=()=>tones.delete(o)};
+
+const riskLevel=()=>{
+if(paused||gameOver)return 0;
+if(!$('mon')||$('mon').hidden)return 0;
+let m=0;for(const t of V)if(t.k&&t.st>m)m=t.st;
+return m};
+
+const endGA=m=>{ga=false;mute=performance.now()+25000;silence();$('ga').hidden=true;addLog(m)};
+const warn=(l,t)=>{lv=l;if(!l)mute=0;
+if(l>pl&&t)addLog(['','Caution: ','CPA alarm: ','IMMINENT COLLISION: '][l]+t.name+' at '+f(t.c.r,1)+' NM');
+if(l>0&&S.snd&&!audioReady&&!hinted){hinted=1;addLog('Alarm sound is blocked by the browser: click anywhere to enable it')}
+pl=l;
+$('ppi').className='ppi'+(l>1?' w'+l:'');document.title=(l>1?'ALARM: ':'')+'Aegis Radar System';
+if(l>2&&!ga&&performance.now()>mute&&S.crw){ga=true;gt=rt;clr=0;ak=CR.map(()=>rt+rnd(2,7));$('ga').hidden=false;addLog('GENERAL ALARM: all crew alerted')}
+if(ga){if(t&&l>2)$('gm').textContent=t.name+' is '+f(t.c.r,2)+' NM away'+(t.c.tm>=0?', closest pass '+f(t.c.d,2)+' NM in '+f(t.c.tm,1)+' min':'')+'.';
+$('gs').innerHTML=CR.map((c,i)=>'<li>'+c+'<b>'+(rt>ak[i]?'acknowledged':'alerting')+'</b></li>').join('');
+if(l<3){clr=clr||rt;if(rt-clr>8)endGA('Danger passed: all clear')}else clr=0}};
+
+const soundTick=()=>{
+const held=performance.now()<mute;
+const test=performance.now()<tt?3:0;
+const want=(!S.snd||held||gameOver)?0:Math.max(riskLevel(),test);
+if(want!==sndLv){sndLv=want;nn=0;
+  if(!want)silence();
+  else if(want===1){beep(720,.18,.07,'sine');setTimeout(()=>{if(sndLv===1)beep(960,.26,.07,'sine')},200)}
+}
+if(!want||want===1)return;
+const s=nn++;
+if(want===2){if(s%4<2)beep(s%4?660:880,.16,.12)}
+else{const m=s%24;if(m<14&&m%2===0)beep(1000,.18,.16);else if(m===14)beep(700,1.4,.16,'sawtooth')}};
+setInterval(soundTick,250);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();sndLv=0}});
+
+$('gx').onclick=()=>endGA('Stand down: crew alert cancelled by an officer');
+$('tst').onclick=()=>{ensureAudio();tt=performance.now()+5000;addLog('Alarm test: sounding the collision alarm pattern for 5 seconds')};
+$('sndb').onclick=()=>{
+if(!S.snd){S.snd=true;ensureAudio()}
+else if(!audioReady){ensureAudio()}
+else{S.snd=false;silence()}
+const c=$('snd');if(c)c.checked=S.snd;
+paintSnd()};
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,ensureAudio,{passive:true}));
+paintSnd();
+
+const drawCam = (ctx, hdg, label) => {
+    const w = ctx.canvas.width, h = ctx.canvas.height, hz = h/2;
+    const td = TOD[S.tod];
+    const fog = S.fog/100;
+
+    let sky = '#5f9bd6', sea = '#1d4a6b';
+    if(td < 1) { sky = '#2b3a67'; sea = '#16253d'; }
+    if(td === 0) { sky = '#02040a'; sea = '#050a12'; }
+
+    ctx.fillStyle = sky; ctx.fillRect(0,0,w,hz);
+    ctx.fillStyle = sea; ctx.fillRect(0,hz,w,h-hz);
+    if(td === 0) { ctx.fillStyle='#fff'; for(let i=0;i<30;i++) ctx.fillRect((i*47)%w, (i*31)%(hz-10), 1, 1); }
+
+    for (const t of V) {
+        const c = t.c; if (!c) continue;
+        const rb = ad(c.b, hdg);
+        if (Math.abs(rb) > 54) continue;
+        const x = w/2 + rb/54 * w/2;
+        const bw = Math.max(4, (6 + t.rcs*20) * Math.min(5, 1.0/(c.r+0.2)));
+        const bh = bw*0.4;
+
+        const distKm = c.r * 1.852;
+        const isClose = distKm < 1.5;
+
+        ctx.fillStyle = t.obs ? '#222' : '#0a0a0a';
+        ctx.fillRect(x-bw/2, hz-bh, bw, bh);
+
+        if (isClose) {
+            ctx.strokeStyle = '#ff4a4a'; ctx.lineWidth = 2;
+            ctx.strokeRect(x-bw/2 - 2, hz-bh - 2, bw + 4, bh + 4);
+            ctx.fillStyle = '#ff4a4a'; ctx.font = 'bold 10px monospace';
+            ctx.fillText(f(distKm, 2)+'km', x + bw/2 + 4, hz - bh/2 + 4);
+        }
+    }
+
+    ctx.globalAlpha = fog * 0.88; ctx.fillStyle = '#c9ced3'; ctx.fillRect(0,0,w,h); ctx.globalAlpha = 1;
+
+    // Draw Weather in Cam
+    drawWeather(ctx, w, h, true);
+
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(6, 6, 140, 20);
+    ctx.fillStyle = '#00ff88'; ctx.font = 'bold 12px "Share Tech Mono", monospace';
+    ctx.fillText(label + ' ' + P(hdg) + 'T', 12, 20);
+    
+    // Scanlines & HUD Brackets
+    ctx.strokeStyle = 'rgba(0,255,136,.15)'; ctx.lineWidth = 1;
+    for(let y=0; y<h; y+=4) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+    
+    ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2;
+    const br=10;
+    ctx.beginPath(); ctx.moveTo(10+br,10); ctx.lineTo(10,10); ctx.lineTo(10,10+br); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w-10-br,10); ctx.lineTo(w-10,10); ctx.lineTo(w-10,10+br); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10+br,h-10); ctx.lineTo(10,h-10); ctx.lineTo(10,h-10-br); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w-10-br,h-10); ctx.lineTo(w-10,h-10); ctx.lineTo(w-10,h-10-br); ctx.stroke();
+    
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(w-100, h-24, 94, 18);
+    ctx.fillStyle = '#00ff88'; ctx.font = '10px monospace';
+    ctx.fillText('REC ●', w-90, h-11);
+};
+
+const look = () => {
+    const F = $('lkF'), A = $('lkA'), P = $('lkP'), S = $('lkS');
+    if(!F || !A || !P || !S) return;
+    drawCam(F.getContext('2d'), own.hdg, 'FWD');
+    drawCam(A.getContext('2d'), own.hdg+180, 'AFT');
+    drawCam(P.getContext('2d'), own.hdg-90, 'PORT');
+    drawCam(S.getContext('2d'), own.hdg+90, 'STBD');
+};
+
+// Restart logic
+const restart = () => {
+    gameOver = false;
+    paused = false;
+    $('gameover').hidden = true;
+    $('pz').textContent = 'Pause';
+    lv = 0; pl = 0; mute = 0; tt = 0; ga = false;
+    $('ga').hidden = true;
+    $('lg').innerHTML = '';
+    
+    // Reset own ship
+    own.x = 0; own.y = 0; own.cog = 0; own.hdg = 0; own.sog = 10;
+    cmd.cog = 0; cmd.sog = 10;
+    $('crs').value = 0; $('thr').value = 50;
+    $('crs').oninput(); $('thr').oninput();
+    
+    // Reset hazard lights
+    S.hlAuto = false;
+    S.hlR = false; S.hlG = false; S.hlW = false;
+    $('hlAuto').setAttribute('aria-pressed', false);
+    $('hlR').setAttribute('aria-pressed', false);
+    $('hlG').setAttribute('aria-pressed', false);
+    $('hlW').setAttribute('aria-pressed', false);
+    
+    // Reset targets
+    V.length = 0;
+    TY.forEach(a => {
+        const t = {name:a[0],type:a[1],rcs:a[2],sog:a[3],ais:a[4],dest:a[5],dim:a[6],th:0,st:0,c:null};
+        spawn(t, 1); V.push(t);
+    });
+    
+    sel = null;
+    addLog('Simulation restarted.');
+    requestAnimationFrame(loop);
+};
+$('restart').onclick = restart;
+
+const route=()=>{const m=location.hash=='#monitor';$('home').hidden=m;$('mon').hidden=!m;document.querySelectorAll('.bar nav a').forEach(a=>a.setAttribute('aria-current',(a.hash=='#monitor')==m?'page':'false'));if(!m){lv=0;sndLv=0;silence();if(ga)endGA('Monitor closed')}scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+
+// Theme Toggle Logic
+const dk=()=>R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const updateThemeBtn = () => {
+    const isDark = dk();
+    $('mode').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    $('mode').setAttribute('aria-pressed', !isDark);
+};
+$('mode').onclick=()=>{R.dataset.theme=dk()?'light':'dark'; updateThemeBtn();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateThemeBtn);
+updateThemeBtn();
+
+new ResizeObserver(()=>{dpr=Math.min(devicePixelRatio||1,2);W=cv.width=B.width=B.height=cv.height=Math.round(cv.clientWidth*dpr);if(!wd&&W>100){wd=1;for(let i=0;i<150;i++)tick(1/60)}}).observe(cv);
+
+let last=performance.now();
+const loop=n=>{
+    if(gameOver) return;
+    requestAnimationFrame(loop);
+    const dt=Math.min((n-last)/1e3,.1);last=n;if(W<100)return;
+    updateWeather(dt);
+    tick(dt);draw();acc+=dt;if(acc>.25){acc=0;ui()}
+};
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
